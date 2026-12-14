@@ -1,0 +1,8 @@
+export const categories = [
+  { id: 'utensilios', name: 'Utensilios' },
+  { id: 'cristaleria', name: 'Cristalería' },
+  { id: 'siropes', name: 'Siropes y bitters' },
+  { id: 'kits', name: 'Kits de regalo' },
+];
+
+export const getCategoryName = (id) => categories.find((c) => c.id === id)?.name;
