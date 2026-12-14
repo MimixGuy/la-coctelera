@@ -6,38 +6,35 @@ import Loader from './Loader.jsx';
 
 function ItemDetailContainer() {
   const { productId } = useParams();
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
+  const [resultado, setResultado] = useState({ clave: null, product: null, error: '' });
+  const clave = `${productId}#${intento}`;
+  const loading = resultado.clave !== clave;
 
   useEffect(() => {
     let activo = true;
-    setLoading(true);
-    setError('');
     getProductById(productId)
-      .then((p) => activo && setProduct(p))
-      .catch(() => activo && setError('No pudimos cargar este producto. Comprueba tu conexión e inténtalo de nuevo.'))
-      .finally(() => activo && setLoading(false));
+      .then((product) => activo && setResultado({ clave, product, error: '' }))
+      .catch(() => activo && setResultado({ clave, product: null, error: 'No pudimos cargar este producto. Comprueba tu conexión e inténtalo de nuevo.' }));
     return () => {
       activo = false;
     };
-  }, [productId, intento]);
+  }, [productId, clave]);
 
   if (loading) return <section className="seccion"><Loader text="Cargando producto…" /></section>;
 
-  if (error) {
+  if (resultado.error) {
     return (
       <section className="seccion">
         <div className="aviso aviso--error" role="alert">
-          <p>{error}</p>
+          <p>{resultado.error}</p>
           <button type="button" className="boton" onClick={() => setIntento((n) => n + 1)}>Reintentar</button>
         </div>
       </section>
     );
   }
 
-  if (!product) {
+  if (!resultado.product) {
     return (
       <section className="seccion">
         <div className="vacio">
@@ -51,7 +48,7 @@ function ItemDetailContainer() {
 
   return (
     <section className="seccion">
-      <ItemDetail product={product} />
+      <ItemDetail key={resultado.product.id} product={resultado.product} />
     </section>
   );
 }

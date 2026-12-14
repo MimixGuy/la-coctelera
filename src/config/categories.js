@@ -1,3 +1,4 @@
+// Solo el menú de categorías: los productos se leen siempre de Cloud Firestore.
 export const categories = [
   { id: 'utensilios', name: 'Utensilios' },
   { id: 'cristaleria', name: 'Cristalería' },

@@ -30,3 +30,6 @@ dist-ssr
 pruebas/capturas/
 pruebas/ultima-orden.json
 
+pruebas/
+seed/probar-reglas.mjs
+

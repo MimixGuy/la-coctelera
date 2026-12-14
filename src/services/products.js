@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore/lite';
 import { db } from '../firebase/config.js';
 
 const productsRef = collection(db, 'products');
@@ -12,6 +12,8 @@ export async function getProducts(categoryId) {
 }
 
 export async function getProductById(productId) {
+  // Un identificador con caracteres que Firestore no admite no puede ser un producto.
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(productId)) return null;
   const snapshot = await getDoc(doc(db, 'products', productId));
   return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
 }

@@ -1,32 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProducts } from '../services/products.js';
-import { getCategoryName } from '../data/categories.js';
+import { getCategoryName } from '../config/categories.js';
 import ItemList from './ItemList.jsx';
 import Loader from './Loader.jsx';
 
 function ItemListContainer() {
   const { categoryId } = useParams();
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
+  const [resultado, setResultado] = useState({ clave: null, products: [], error: '' });
   const nombreCategoria = categoryId ? getCategoryName(categoryId) : null;
   const categoriaValida = !categoryId || Boolean(nombreCategoria);
+  // La carga se deriva de la consulta en curso: si el resultado guardado no es de esta consulta, está cargando.
+  const clave = `${categoryId ?? ''}#${intento}`;
+  const loading = resultado.clave !== clave;
 
   useEffect(() => {
-    if (!categoriaValida) return;
+    if (!categoriaValida) return undefined;
     let activo = true;
-    setLoading(true);
-    setError('');
     getProducts(categoryId)
-      .then((lista) => activo && setProducts(lista))
-      .catch(() => activo && setError('No pudimos cargar los productos. Comprueba tu conexión e inténtalo de nuevo.'))
-      .finally(() => activo && setLoading(false));
+      .then((products) => activo && setResultado({ clave, products, error: '' }))
+      .catch(() => activo && setResultado({ clave, products: [], error: 'No pudimos cargar los productos. Comprueba tu conexión e inténtalo de nuevo.' }));
     return () => {
       activo = false;
     };
-  }, [categoryId, categoriaValida, intento]);
+  }, [categoryId, categoriaValida, clave]);
 
   if (!categoriaValida) {
     return (
@@ -46,26 +44,30 @@ function ItemListContainer() {
         <h1>{nombreCategoria ?? 'Todo para tu barra en casa'}</h1>
         <p>
           {nombreCategoria
-            ? 'Productos seleccionados para preparar tus cócteles favoritos.'
+            ? 'Elige lo que necesitas para tu barra.'
             : 'Utensilios, cristalería, siropes y bitters para preparar cócteles como un profesional.'}
         </p>
       </div>
 
       {loading ? (
         <Loader text="Cargando productos…" />
-      ) : error ? (
+      ) : resultado.error ? (
         <div className="aviso aviso--error" role="alert">
-          <p>{error}</p>
+          <p>{resultado.error}</p>
           <button type="button" className="boton" onClick={() => setIntento((n) => n + 1)}>Reintentar</button>
         </div>
-      ) : products.length === 0 ? (
+      ) : resultado.products.length === 0 ? (
         <div className="vacio">
-          <h2>Todavía no hay productos en esta categoría</h2>
-          <p>Estamos preparando nuevos artículos. Mientras tanto, echa un vistazo al resto del catálogo.</p>
-          <Link to="/" className="boton">Ver todo el catálogo</Link>
+          <h2>{categoryId ? 'Todavía no hay productos en esta categoría' : 'Todavía no hay productos en el catálogo'}</h2>
+          {categoryId && (
+            <>
+              <p>Echa un vistazo al resto del catálogo.</p>
+              <Link to="/" className="boton">Ver todo el catálogo</Link>
+            </>
+          )}
         </div>
       ) : (
-        <ItemList products={products} />
+        <ItemList products={resultado.products} />
       )}
     </section>
   );

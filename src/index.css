@@ -45,8 +45,7 @@ p { margin: 0 0 0.75rem; }
 .carrito-widget { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--texto); background: var(--superficie-2); flex-shrink: 0; }
 .carrito-widget:hover { color: var(--acento); }
 .carrito-widget__contador { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--acento); color: #1b140d; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-.categorias { max-width: 1180px; margin: 0 auto; padding: 0 1rem 0.6rem; display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; }
-.categorias::-webkit-scrollbar { display: none; }
+.categorias { max-width: 1180px; margin: 0 auto; padding: 0 1rem 0.6rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .categorias__enlace { color: var(--suave); text-decoration: none; padding: 0.35rem 0.8rem; border-radius: 999px; white-space: nowrap; font-size: 0.92rem; border: 1px solid transparent; }
 .categorias__enlace:hover { color: var(--texto); }
 .categorias__enlace.active { color: #1b140d; background: var(--acento); font-weight: 600; }
@@ -84,7 +83,7 @@ p { margin: 0 0 0.75rem; }
 
 /* Detalle */
 .detalle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
-.detalle__imagen img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--radio); border: 1px solid var(--borde); }
+.detalle__imagen img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--radio); border: 1px solid var(--borde); }
 .detalle__categoria { color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.82rem; text-decoration: none; }
 .detalle__precio { font-size: 1.6rem; font-weight: 700; color: var(--acento); }
 .detalle__descripcion { color: var(--suave); }
@@ -119,6 +118,7 @@ p { margin: 0 0 0.75rem; }
 .formulario input[aria-invalid='true'] { border-color: var(--error); }
 .formulario__error { color: var(--error); font-size: 0.85rem; }
 .formulario__nota { color: var(--suave); font-size: 0.92rem; margin-top: 0.75rem; }
+.formulario__nota strong, .aviso strong { overflow-wrap: anywhere; }
 
 /* Checkout */
 .checkout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
@@ -153,10 +153,12 @@ p { margin: 0 0 0.75rem; }
   .carrito__item .boton--enlace { grid-area: acc; justify-self: start; }
 }
 @media (max-width: 520px) {
+  .cabecera { position: static; }
   .cabecera__fila { flex-wrap: wrap; }
-  .categorias { flex-wrap: wrap; overflow-x: visible; }
+  .cabecera__acciones { width: 100%; }
+  .sesion { flex: 1; }
   .marca__texto { font-size: 1.15rem; }
-  .sesion__email { max-width: 130px; }
+  .sesion__email { max-width: none; white-space: normal; overflow-wrap: anywhere; }
   .enlace-sesion { padding: 0.3rem 0.45rem; font-size: 0.85rem; }
   .rejilla { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
   .tarjeta__cuerpo { padding: 0.75rem; }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useCart } from '../context/CartContext.jsx';
+import { useAuth } from '../hooks/useAuth.js';
+import { useCart } from '../hooks/useCart.js';
 import { formatPrice } from '../utils/format.js';
 import CheckoutForm from './CheckoutForm.jsx';
 import LoginForm from './LoginForm.jsx';
@@ -39,7 +39,7 @@ function Checkout() {
   if (orderId) {
     return (
       <section className="seccion">
-        <div className="vacio confirmacion">
+        <div className="vacio">
           <h1>¡Gracias por tu compra!</h1>
           <p>Tu orden quedó registrada con el número:</p>
           <p className="confirmacion__id">{orderId}</p>

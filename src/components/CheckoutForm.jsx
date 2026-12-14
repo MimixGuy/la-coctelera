@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { createOrder } from '../services/orders.js';
 
 const CAMPOS = [
@@ -13,7 +13,7 @@ const CAMPOS = [
 function validar(datos) {
   const errores = {};
   for (const { name, label } of CAMPOS) {
-    if (!datos[name].trim()) errores[name] = `${label} es obligatorio.`;
+    if (!datos[name].trim()) errores[name] = `Completa el campo «${label}».`;
   }
   if (!errores.phone && !/^[0-9+()\s-]{7,20}$/.test(datos.phone.trim())) errores.phone = 'Escribe un teléfono válido (solo números, espacios o +).';
   if (!errores.zip && !/^[0-9A-Za-z\s-]{3,10}$/.test(datos.zip.trim())) errores.zip = 'Escribe un código postal válido.';
@@ -25,6 +25,7 @@ function CheckoutForm({ user, cart, total, totalQuantity, onSuccess }) {
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
+  const enviandoRef = useRef(false);
 
   const cambiar = (e) => setDatos((d) => ({ ...d, [e.target.name]: e.target.value }));
 
@@ -40,6 +41,8 @@ function CheckoutForm({ user, cart, total, totalQuantity, onSuccess }) {
       setError('Revisa los campos marcados antes de confirmar.');
       return;
     }
+    if (enviandoRef.current) return;
+    enviandoRef.current = true;
     setEnviando(true);
     setError('');
     const limpio = Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, v.trim()]));
@@ -56,7 +59,8 @@ function CheckoutForm({ user, cart, total, totalQuantity, onSuccess }) {
       });
       onSuccess(id);
     } catch {
-      setError('No pudimos registrar tu compra. Tu carrito sigue intacto: inténtalo de nuevo en unos segundos.');
+      setError('No pudimos registrar tu compra. Tu carrito sigue intacto: comprueba tu conexión e inténtalo de nuevo.');
+      enviandoRef.current = false;
       setEnviando(false);
     }
   };

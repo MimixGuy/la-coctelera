@@ -31,7 +31,7 @@ React 19 · Vite · React Router · Firebase (Firestore y Auth) · Vercel
    VITE_FIREBASE_APP_ID=
    ```
 
-3. `node seed/sembrar.mjs` carga los productos en Firestore (con la base en modo de prueba).
+3. `node seed/sembrar.mjs` carga los productos en Firestore. Ejecútalo antes de publicar `firestore.rules`, porque esas reglas no dejan escribir productos desde fuera de la consola.
 4. `npm run dev`
 
-Las reglas de seguridad de Firestore están en `firestore.rules`.
+Las reglas de seguridad de Firestore están en `firestore.rules`: los productos solo se leen y cada usuario solo puede crear y leer sus propias órdenes.

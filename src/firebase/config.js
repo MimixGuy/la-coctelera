@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore/lite';
 import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -13,5 +13,6 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
+// Firestore Lite: sin caché sin conexión, así un fallo de red se informa en vez de quedarse esperando.
 export const db = getFirestore(app);
 export const auth = getAuth(app);

@@ -9,11 +9,16 @@ service cloud.firestore {
     // Órdenes: solo un usuario autenticado puede crear la suya, con al menos un producto.
     match /orders/{orderId} {
       allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['buyer', 'shipping', 'items', 'totalQuantity', 'total', 'status', 'createdAt'])
         && request.resource.data.buyer.uid == request.auth.uid
+        && request.resource.data.buyer.email == request.auth.token.email
         && request.resource.data.items is list
         && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50
         && request.resource.data.total is number
-        && request.resource.data.total > 0;
+        && request.resource.data.total > 0
+        && request.resource.data.status == 'generada'
+        && request.resource.data.createdAt == request.time;
       allow read: if request.auth != null && resource.data.buyer.uid == request.auth.uid;
       allow update, delete: if false;
     }

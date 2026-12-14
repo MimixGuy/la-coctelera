@@ -1,12 +1,15 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CartContext } from './contexts.js';
 
-const CartContext = createContext(null);
 const CLAVE = 'la-coctelera-carrito';
+
+const lineaValida = (p) =>
+  p && typeof p.id === 'string' && typeof p.title === 'string' && Number.isFinite(p.price) && Number.isInteger(p.quantity) && p.quantity > 0;
 
 function leerCarrito() {
   try {
     const datos = JSON.parse(localStorage.getItem(CLAVE) ?? '[]');
-    return Array.isArray(datos) ? datos : [];
+    return Array.isArray(datos) ? datos.filter(lineaValida) : [];
   } catch {
     return [];
   }
@@ -25,17 +28,18 @@ export function CartProvider({ children }) {
 
   const getQuantity = (id) => cart.find((p) => p.id === id)?.quantity ?? 0;
 
-  // Agrega sin superar nunca el stock. Devuelve cuántas unidades se agregaron.
+  // Agrega sin superar nunca el stock (el tope se recalcula sobre el estado más reciente).
+  // Devuelve cuántas unidades se agregaron.
   const addItem = (product, quantity) => {
-    const disponible = product.stock - getQuantity(product.id);
-    const cantidad = Math.min(quantity, disponible);
-    if (cantidad <= 0) return 0;
+    const cantidad = Math.max(0, Math.min(quantity, product.stock - getQuantity(product.id)));
+    if (cantidad === 0) return 0;
     setCart((actual) => {
-      if (actual.some((p) => p.id === product.id)) {
-        return actual.map((p) => (p.id === product.id ? { ...p, quantity: p.quantity + cantidad } : p));
-      }
-      const { id, title, price, image, stock } = product;
-      return [...actual, { id, title, price, image, stock, quantity: cantidad }];
+      const previo = actual.find((p) => p.id === product.id);
+      const suma = Math.min(cantidad, product.stock - (previo?.quantity ?? 0));
+      if (suma <= 0) return actual;
+      if (previo) return actual.map((p) => (p.id === product.id ? { ...p, quantity: p.quantity + suma } : p));
+      const { id, title, price, image } = product;
+      return [...actual, { id, title, price, image, quantity: suma }];
     });
     return cantidad;
   };
@@ -52,5 +56,3 @@ export function CartProvider({ children }) {
     </CartContext.Provider>
   );
 }
-
-export const useCart = () => useContext(CartContext);

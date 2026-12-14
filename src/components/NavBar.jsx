@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { categories } from '../data/categories.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { categories } from '../config/categories.js';
+import { useAuth } from '../hooks/useAuth.js';
 import CartWidget from './CartWidget.jsx';
 
 function NavBar() {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // Al iniciar sesión o registrarse, volver a la página en la que estaba el usuario.
+  const volverA = ['/login', '/registro'].includes(pathname) ? '/' : pathname;
   const [saliendo, setSaliendo] = useState(false);
   const [error, setError] = useState('');
 
@@ -43,8 +46,8 @@ function NavBar() {
             </div>
           ) : (
             <div className="sesion">
-              <NavLink to="/login" className="enlace-sesion">Ingresar</NavLink>
-              <NavLink to="/registro" className="enlace-sesion enlace-sesion--destacado">Crear cuenta</NavLink>
+              <NavLink to="/login" state={{ from: volverA }} className="enlace-sesion">Iniciar sesión</NavLink>
+              <NavLink to="/registro" state={{ from: volverA }} className="enlace-sesion enlace-sesion--destacado">Crear cuenta</NavLink>
             </div>
           )}
           <CartWidget />

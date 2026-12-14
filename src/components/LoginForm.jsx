@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useAuth, authErrorMessage } from '../context/AuthContext.jsx';
+import { useAuth } from '../hooks/useAuth.js';
+import { authErrorMessage, emailValido } from '../utils/authErrors.js';
 
 function LoginForm({ onSuccess }) {
   const { login } = useAuth();
@@ -12,6 +13,10 @@ function LoginForm({ onSuccess }) {
     e.preventDefault();
     if (!email.trim() || !password) {
       setError('Escribe tu email y tu contraseña.');
+      return;
+    }
+    if (!emailValido(email.trim())) {
+      setError('El email no tiene un formato válido.');
       return;
     }
     setEnviando(true);
@@ -29,15 +34,15 @@ function LoginForm({ onSuccess }) {
     <form className="formulario" onSubmit={enviar} noValidate>
       <label>
         Email
-        <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" name="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
       <label>
         Contraseña
-        <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input type="password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
       {error && <p className="aviso aviso--error" role="alert">{error}</p>}
       <button type="submit" className="boton" disabled={enviando}>
-        {enviando ? 'Ingresando…' : 'Iniciar sesión'}
+        {enviando ? 'Iniciando sesión…' : 'Iniciar sesión'}
       </button>
     </form>
   );

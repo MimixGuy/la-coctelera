@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useCart } from '../context/CartContext.jsx';
+import { useCart } from '../hooks/useCart.js';
 import { formatPrice } from '../utils/format.js';
-import { getCategoryName } from '../data/categories.js';
+import { getCategoryName } from '../config/categories.js';
 import ItemCount from './ItemCount.jsx';
 
 function ItemDetail({ product }) {
